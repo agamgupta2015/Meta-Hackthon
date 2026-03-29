@@ -1,0 +1,93 @@
+name: email-triage-env
+version: "1.0.0"
+description: >
+  A real-world email triage environment for RL training.
+  Agents read emails and must classify urgency, choose an action,
+  and optionally draft a professional reply.
+
+author: openenv-community
+license: MIT
+
+tasks:
+  - id: classify
+    description: Classify each email into one of four categories
+    difficulty: easy
+    max_steps: 5
+    reward_range: [0.0, 1.0]
+
+  - id: triage
+    description: Classify and choose the correct action for each email
+    difficulty: medium
+    max_steps: 5
+    reward_range: [0.0, 1.0]
+
+  - id: full_triage
+    description: Classify, choose action, and draft a professional reply
+    difficulty: hard
+    max_steps: 5
+    reward_range: [0.0, 1.0]
+
+observation_space:
+  type: structured
+  fields:
+    - name: email_id
+      type: string
+    - name: subject
+      type: string
+    - name: sender
+      type: string
+    - name: body
+      type: string
+    - name: timestamp
+      type: string
+    - name: thread_history
+      type: list[dict]
+    - name: task_id
+      type: string
+    - name: instructions
+      type: string
+    - name: step
+      type: int
+    - name: done
+      type: bool
+    - name: reward
+      type: float | null
+
+action_space:
+  type: structured
+  fields:
+    - name: category
+      type: string
+      values: [urgent, reply_needed, info_only, spam]
+    - name: action
+      type: string
+      values: [reply, archive, escalate, delete]
+    - name: reply_body
+      type: string
+      description: Required for full_triage task; ignored otherwise
+
+endpoints:
+  health:  GET  /health
+  reset:   POST /reset
+  step:    POST /step
+  state:   GET  /state
+  ws:      WS   /ws
+  docs:    GET  /docs
+
+environment_variables:
+  HOST:
+    default: "0.0.0.0"
+    description: Bind address
+  PORT:
+    default: "7860"
+    description: Server port
+  WORKERS:
+    default: "2"
+    description: Uvicorn worker processes
+
+tags:
+  - openenv
+  - email
+  - triage
+  - nlp
+  - real-world
